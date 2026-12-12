@@ -61,7 +61,7 @@ hr{display:none}
 <body>
 <div class="layout">
   <aside class="rail">
-    <nav aria-label="章节导航"><p>HRP · NOTES</p><a href="#0--先说结论"><b>01</b><span>先说结论</span></a><a href="#1--时间线"><b>02</b><span>时间线</span></a><a href="#2--盘点手里已经有什么"><b>03</b><span>盘点：手里已经有什么</span></a><a href="#3--参考项目读了什么借了什么"><b>04</b><span>参考项目：读了什么，借了什么</span></a><a href="#4--数据层把几何从脚本里赶出去"><b>05</b><span>数据层：把几何从脚本里赶出去</span></a><a href="#5--建模层移植然后证明移植对了"><b>06</b><span>建模层：移植，然后证明移植对了</span></a><a href="#6--审计量场景不抄数据"><b>07</b><span>审计：量场景，不抄数据</span></a><a href="#7--渲染"><b>08</b><span>渲染</span></a><a href="#8--视频"><b>09</b><span>视频</span></a><a href="#9--演示稿"><b>10</b><span>演示稿</span></a><a href="#10--坑清单"><b>11</b><span>坑清单</span></a><a href="#11--没做的和为什么"><b>12</b><span>没做的，和为什么</span></a><a href="#12--下一步"><b>13</b><span>下一步</span></a><a href="#相关"><b>14</b><span>相关</span></a></nav>
+    <nav aria-label="章节导航"><p>HRP · NOTES</p><a href="#0--先说结论"><b>01</b><span>先说结论</span></a><a href="#1--时间线"><b>02</b><span>时间线</span></a><a href="#2--盘点手里已经有什么"><b>03</b><span>盘点：手里已经有什么</span></a><a href="#3--参考项目读了什么借了什么"><b>04</b><span>参考项目：读了什么，借了什么</span></a><a href="#4--数据层把几何从脚本里赶出去"><b>05</b><span>数据层：把几何从脚本里赶出去</span></a><a href="#5--建模层移植然后证明移植对了"><b>06</b><span>建模层：移植，然后证明移植对了</span></a><a href="#6--审计量场景不抄数据"><b>07</b><span>审计：量场景，不抄数据</span></a><a href="#7--渲染"><b>08</b><span>渲染</span></a><a href="#8--视频"><b>09</b><span>视频</span></a><a href="#9--演示稿"><b>10</b><span>演示稿</span></a><a href="#10--坑清单"><b>11</b><span>坑清单</span></a><a href="#11--没做的和为什么"><b>12</b><span>没做的，和为什么</span></a><a href="#12--下一步"><b>13</b><span>下一步</span></a><a href="#13--终审与修复12-12-夜"><b>14</b><span>终审与修复（12-12 夜）</span></a><a href="#相关"><b>15</b><span>相关</span></a></nav>
   </aside>
   <main>
     <article class="sheet">
@@ -565,46 +565,51 @@ hr{display:none}
 </thead>
 <tbody>
 <tr class="odd">
+<td>脚本崩了管线却继续跑</td>
+<td>Blender 无头模式吞掉未捕获异常的退出码</td>
+<td>入口统一包 <code>run_main()</code>，异常转 exit 1；audit 前先删旧产物</td>
+</tr>
+<tr class="even">
 <td>齐平的墙角出现黑条</td>
 <td>两段墙盒端头共面重叠，正对看是纯黑竖条</td>
 <td>把其中一端回缩到相邻墙的近侧面，转角自然闭合</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>夜景过曝</td>
 <td>室内预设的曝光直接沿用了</td>
 <td>夜景单独一套曝光与太阳强度</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>平面图一片灰</td>
 <td>Workbench 不认节点材质</td>
 <td>给材质另设视口色</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>相机绕光轴翻转</td>
 <td>Y 向上的世界里，默认的上方向与视线不平行时出错</td>
 <td>给相机一个上方向提示；移轴机位保持水平</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>视频颜色发灰</td>
 <td>ffmpeg 默认不打色彩标签</td>
 <td>显式写 BT.709 三项</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>渲完发现帧序列混了</td>
 <td>旧帧留在目录里</td>
 <td>帧目录带配置指纹</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>一个阶段慢了上百倍</td>
 <td>另一个无头渲染在并行，抢 GPU</td>
 <td>耗时只在独占机器时可信；别并行跑两个无头 Blender</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>两套 Python</td>
 <td>pytest 在 3.12，图像库在 3.14</td>
 <td>编排器用启动它的解释器跑测试</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>图纸页码对不上</td>
 <td>平面图不在 PDF 的第 5 页，在第 7 页</td>
 <td>先定位再裁</td>
@@ -627,6 +632,12 @@ hr{display:none}
 <li>渲染时间估计：按机位类型与采样数给一个预估，方便排产。</li>
 <li>视频阶段在独占机器时重测一次每帧耗时。</li>
 </ol>
+<h2 id="13--终审与修复12-12-夜">13 · 终审与修复（12-12 夜）</h2>
+<p>发布前开了三路独立对抗审查：脱敏扒皮、开源就绪、代码质量。结论：脱敏 PASS（真名/证件/资金/精确地址/ 经纬度/图片 EXIF/图签水印/本机路径等 16 类攻击面逐一排查零命中，git 三笔提交纯新增无删除）；开源就绪 PASS WITH NOTES（24 项审计、917 对象、642 等价、18 条测试、480 帧、耗时表逐一核實，干净 clone 复跑 审计与提交版逐字节一致）；代码质量 FAIL——抓到一个真漏洞，当夜修完。</p>
+<p><strong>最重要的坑：Blender 把脚本异常吞成退出码 0。</strong> <code>blender -b --python x.py</code> 里脚本抛未捕获异常，进程照样 exit 0，只有显式 <code>sys.exit(1)</code> 才给非零。而 <code>output/audit.json</code> 是已提交进仓库的旧产物——坏数据让审计在 <code>load()</code> 就崩掉时，编排器读到上一次的 pass=true，照常出图出视频。「任一 FAIL 即停」的设计路径（先落盘 pass=false 再 exit 1）实测是稳的，坏的只是崩溃路径。修复：无头入口统一包 <code>run_main()</code>（异常打印堆栈后 转 exit 1），audit 阶段开跑前先删旧 <code>audit.json</code>。负向端到端验证：把洞口 <code>at</code> 改成 99.9，修复前 exit 0，修复后 exit 1、audit.json 不落盘。</p>
+<p><strong>复跑验证时又抓到一个审查漏网的 bug：</strong> 编排器写 manifest 是 <code>open('w')</code> 先截断文件、再读同一文件回填 quality——克隆后第二次跑任何阶段必崩，manifest 被截空后连下次启动都崩。改为预读 + 坏文件告警自愈。 教训：审查走的是直跑入口的捷径，没经过编排器；负向验证必须走用户真实会走的路径。</p>
+<p>同批修复：续渲把截断帧当好帧（渲染落 <code>.part</code>、成功后 <code>os.replace</code> 原子改名）；帧目录指纹不含几何数据 （改数据后新旧帧混剪，把两份 JSON 的哈希入签名）；演示稿无条件宣称「审计全过」（徽章随实际状态展示）； <code>esc()</code> 不转义引号可注入属性（补齐两个替换）；GPU 只试 METAL 且静默回退 CPU（按平台遍历 METAL/OptiX/CUDA/HIP 并打印选定设备）；补 <code>pyproject.toml</code>，README 复现命令去掉 <code>python3.12</code> 硬编码。</p>
+<p>验证：18 条测试修复前后各一轮全绿；干净副本端到端（哨兵被真实结果替换、坏数据止步、manifest 自愈、 二次运行干净）；演示稿在 pass=true 下重打包与旧版仅差新 <code>esc</code> 的 31 字节。记录在案、另行安排： exterior.py 一批硬编码主尺寸与 Blender/浏览器双份定义（几何常量收敛重构）、L 级若干、演示稿小房间名溢出。</p>
 <h2 id="相关">相关</h2>
 <ul>
 <li>管线仓库与本笔记的排版稿：<code>docs/工作笔记.html</code></li>
