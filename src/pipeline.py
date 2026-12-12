@@ -34,7 +34,14 @@ def run(cmd, log_path):
 
 def read_out(*parts):
     path = os.path.join(OUT, *parts)
-    return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return json.load(fh)
+    except json.JSONDecodeError:
+        print(f'WARNING: {path} 为空或损坏，按空结果处理（将被本阶段重写）', file=sys.stderr)
+        return {}
 
 
 def stage_record(stage, quality, code, seconds, tail):
@@ -61,16 +68,20 @@ def main():
     os.makedirs(os.path.join(OUT, 'full'), exist_ok=True)
     stages = read_out('manifest.json').get('stages', {})
     for stage in args.stages.split(','):
+        stale_audit = os.path.join(OUT, 'audit.json')
+        if stage == 'audit' and os.path.exists(stale_audit):
+            os.remove(stale_audit)  # 先删上一次结果：审计异常中断时，manifest 与控制台不得读到旧 pass=true
         cmd = [part.format(blender=args.blender, python=sys.executable, quality=args.quality, seq=args.seq) for part in STAGES[stage]]
         code, seconds, tail = run(cmd, os.path.join(OUT, 'full', f'log_{stage}.txt'))
         record = stage_record(stage, args.quality, code, seconds, tail)
         stages[stage] = record
+        prev_manifest = read_out('manifest.json')
         with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as fh:
             manifest = {'stages': stages}
             if stage in ('stills', 'plan', 'video'):
                 manifest['quality'] = args.quality
-            elif read_out('manifest.json').get('quality'):
-                manifest['quality'] = read_out('manifest.json')['quality']
+            elif prev_manifest.get('quality'):
+                manifest['quality'] = prev_manifest['quality']
             json.dump(manifest, fh, ensure_ascii=False, indent=2)
         brief = {k: v for k, v in record.items() if k not in ('stills', 'sequences')}
         print(f'[{stage}] exit={code} {brief}', flush=True)

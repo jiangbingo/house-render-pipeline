@@ -6,7 +6,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bl_common import after_dashdash, bootstrap, load_json, write_json  # noqa: E402
+from bl_common import after_dashdash, bootstrap, load_json, run_main, write_json  # noqa: E402
 
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
@@ -135,4 +135,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

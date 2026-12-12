@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import sys
+import traceback
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,3 +29,14 @@ def write_json(data, path):
 
 def after_dashdash():
     return sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+
+
+def run_main(fn):
+    """Blender 把脚本未捕获异常吞成退出码 0，统一转成非零退出，管线闸门才拦得住崩溃。"""
+    try:
+        fn()
+    except SystemExit:
+        raise
+    except BaseException:
+        traceback.print_exc()
+        sys.exit(1)

@@ -1,4 +1,4 @@
-"""渲染设置与出图：Cycles（Metal）或 EEVEE，静帧与帧序列，ffmpeg 合成 H.264。"""
+"""渲染设置与出图：Cycles（GPU：Metal / OptiX / CUDA / HIP，无可用则 CPU）或 EEVEE，ffmpeg 合成 H.264。"""
 import os
 import shutil
 import subprocess
@@ -43,14 +43,20 @@ def setup(scene, quality='preview', engine='CYCLES', size=None):
 
 def _cycles(scene, samples):
     prefs = bpy.context.preferences.addons['cycles'].preferences
-    try:
-        prefs.compute_device_type = 'METAL'
-        prefs.get_devices()
-        for d in prefs.devices:
-            d.use = d.type != 'CPU'
-        scene.cycles.device = 'GPU'
-    except Exception:
-        scene.cycles.device = 'CPU'
+    picked = 'CPU'
+    for kind in ('METAL', 'OPTIX', 'CUDA', 'HIP'):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+            if any(d.type != 'CPU' for d in prefs.devices):
+                for d in prefs.devices:
+                    d.use = d.type != 'CPU'
+                scene.cycles.device = 'GPU'
+                picked = kind
+                break
+        except Exception:
+            continue
+    print(f'CYCLES device: {picked}')
     scene.cycles.samples = samples
     try:
         scene.cycles.use_denoising = True
@@ -95,8 +101,10 @@ def animation(scene, frame_dir, per_frame, only=None):
             continue
         scene.frame_set(f)
         per_frame(f)
-        scene.render.filepath = out
+        part = out + '.part'
+        scene.render.filepath = part
         bpy.ops.render.render(write_still=True)
+        os.replace(part, out)  # 中断只留 .part：截断帧不会被续渲当好帧
         rendered += 1
     return time.time() - start, rendered, skipped
 

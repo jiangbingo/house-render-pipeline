@@ -5,7 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bl_common import after_dashdash, bootstrap, load_json, write_json  # noqa: E402
+from bl_common import after_dashdash, bootstrap, load_json, run_main, write_json  # noqa: E402
 
 import bpy  # noqa: E402
 
@@ -64,4 +64,4 @@ def _render_group(group, cameras, only, interior, out_dir, timing, args):
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

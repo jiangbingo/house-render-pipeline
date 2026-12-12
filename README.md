@@ -50,16 +50,16 @@
 
 ## 复现
 
-依赖：Blender 5.x（`blender` 在 PATH 里，或用 `--blender` 指定）、`ffmpeg` 与 `ffprobe`、带 pytest 的 Python 3.12+。`tools/md_html.py` 另需 `pandoc`，只影响文档排版稿、不影响管线。
+依赖：Blender 5.x（`blender` 在 PATH 里，或用 `--blender` 指定）、`ffmpeg` 与 `ffprobe`、Python 3.12+（测试需 pytest：`python3 -m pip install pytest`，或 `python3 -m pip install -e '.[dev]'`）。`tools/md_html.py` 另需 `pandoc`，只影响文档排版稿、不影响管线。
 
 ```bash
-python3.12 -m pytest tests -q                                                  # 18 条数据不变量测试
-python3.12 src/pipeline.py --quality final --blender /opt/homebrew/bin/blender # 全流程
-python3.12 src/pipeline.py --stages audit,test,html                            # 只跑其中几段
-python3.12 src/pipeline.py --stages video --seq orbit360                       # 只渲一段视频
+python3 -m pytest tests -q                                                     # 18 条数据不变量测试
+python3 src/pipeline.py --quality final --blender /opt/homebrew/bin/blender    # 全流程
+python3 src/pipeline.py --stages audit,test,html                               # 只跑其中几段
+python3 src/pipeline.py --stages video --seq orbit360                          # 只渲一段视频
 ```
 
-解释器要用装了 pytest 的那个（本机是 3.12）。`html` 阶段打包上一阶段产出的静帧与视频，缺了会在 stderr 列出清单、页面相应板块留空。
+`html` 阶段打包上一阶段产出的静帧与视频，缺了会在 stderr 列出清单、页面相应板块留空；`audit.json` 缺失或未全过时，审计徽章按实际状态展示。
 
 三档质量：`draft` 32 spp · 960×640，`preview` 96 spp · 1280×800，`final` 256 spp · 1920×1200。
 静帧、平面图、审计的耗时是**独占机器**时的实测；视频一段有并行任务抢 GPU，数字偏保守：
@@ -71,7 +71,7 @@ python3.12 src/pipeline.py --stages video --seq orbit360                       #
 | 静帧 ×12 | 198 s | 单张 5.4 ~ 31 s，室内最慢 |
 | 平面图 ×2 | 2 s | Workbench 正射 |
 | 视频 480 帧 | 约 29 min | 渲染时有并行任务抢 GPU，数字偏保守 |
-| 打包 | 1 s | 7.7 MB |
+| 打包 | 1 s | 7.4 MB |
 
 整段约 33 分钟，九成在视频上。视频逐帧渲染，已渲的帧会跳过，中断后重跑同一条命令即可续渲。
 

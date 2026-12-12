@@ -18,7 +18,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STILL_WIDTH = 1500
 PLAN_VIEW_SPAN = 13.9
 PLAN_VIEW_MID = (6.15, 5.975)
-from hrp.config import SLAB_BOTTOM, SLAB_TOP, load  # noqa: E402
 
 
 def level_table(H):
@@ -200,6 +199,15 @@ def collect():
     plans = {level: dict(plan_level(interior, level, H), src=data_uri(f'output/full/plans/plan_{level}.png', 'image/jpeg', 1300),
                          cx=PLAN_VIEW_MID[0], cz=PLAN_VIEW_MID[1], span=PLAN_VIEW_SPAN) for level in ('F1', 'F2')}
     videos = {name: dict(seq, src=data_uri(f'output/video/{name}.mp4', 'video/mp4'), poster=poster_uri(name)) for name, seq in seqs.items()}
+    if audit.get('pass') is True:
+        audit_n, audit_label = str(len(audit['checks'])), '场景实测审计全过'
+    elif audit.get('checks'):
+        audit_n = f"{sum(1 for c in audit['checks'] if c.get('pass'))}/{len(audit['checks'])}"
+        audit_label = '审计未全过'
+    else:
+        audit_n, audit_label = '—', '审计结果缺失'
+    if audit.get('pass') is not True:
+        print(f'WARNING: 审计未全过或结果缺失（{audit_label}），演示稿徽章按实际状态展示', file=sys.stderr)
     return {
         'meta': {'date': '2026-12-12', 'location': '武汉新洲', 'blender': 'Blender 5.3 · Cycles · Metal'},
         'quality': manifest.get('quality'),
@@ -207,7 +215,7 @@ def collect():
         'chain': [
             {'n': f'{H.W:.2f}', 'u': 'm', 'label': '面宽（300 砖 + 70 保温）'},
             {'n': str(len(white['boxes'])), 'u': '件', 'label': '浏览器白模构件'},
-            {'n': str(len(audit['checks'])), 'u': '项', 'label': '场景实测审计全过'},
+            {'n': audit_n, 'u': '项', 'label': audit_label},
             {'n': str(len(stills)), 'u': '张', 'label': '静帧（日 / 夜 / 室内）'},
             {'n': str(sum(s['frames'] for s in seqs.values())), 'u': '帧', 'label': '视频（环拍 + 漫游）'},
             {'n': str((read_json('output/equivalence.json') or {}).get('pipeline_objects', '—')), 'u': '件', 'label': '外壳对象与旧脚本逐一等价'},

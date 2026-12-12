@@ -5,7 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bl_common import after_dashdash, bootstrap, load_json  # noqa: E402
+from bl_common import after_dashdash, bootstrap, load_json, run_main  # noqa: E402
 
 import bpy  # noqa: E402
 
@@ -39,4 +39,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

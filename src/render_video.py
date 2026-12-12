@@ -8,7 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bl_common import after_dashdash, bootstrap, load_json, write_json  # noqa: E402
+from bl_common import after_dashdash, bootstrap, load_json, run_main, write_json  # noqa: E402
 
 import bpy  # noqa: E402
 
@@ -46,7 +46,11 @@ def render_sequence(name, seq, interior, args):
         scn.view_settings.exposure = base_ev + (ev or 0.0)
 
     frame_dir = os.path.join(args.out, 'full', 'frames', name)
-    signature = hashlib.sha1(json.dumps([name, seq, args.engine], sort_keys=True).encode()).hexdigest()
+    # 几何数据一并入指纹：改数据后旧帧整体作废，杜绝新旧几何混剪
+    geo = hashlib.sha1()
+    for data_file in ('house.json', 'interior.json'):
+        geo.update(open(os.path.join(args.data, data_file), 'rb').read())
+    signature = hashlib.sha1(json.dumps([name, seq, args.engine, geo.hexdigest()], sort_keys=True).encode()).hexdigest()
     resume = render.prepare_frame_dir(frame_dir, signature)
     scn.frame_end = seq['frames']
     only = {int(f) for f in args.frames.split(',')} if args.frames else None
@@ -80,4 +84,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)
