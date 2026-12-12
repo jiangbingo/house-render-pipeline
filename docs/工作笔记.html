@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>工作笔记 · 自建房渲染管线一夜复现</title>
+<style>
+:root{--paper:#f4f1e9;--sheet:#fbfaf6;--ink:#15181c;--ink-2:#5d6167;--ink-3:#9a9c9e;--line:#dcd8cc;--rule:#bdb9ad;
+--red:#d5432a;--blue:#1e5ea8;--serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
+--mono:"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+--rail:230px;--max:1140px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.9 var(--sans);background:var(--paper);
+background-image:linear-gradient(rgba(21,24,28,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(21,24,28,.06) 1px,transparent 1px);
+background-size:44px 44px}
+.layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:44px;max-width:calc(var(--max) + var(--rail));margin:0 auto;padding:40px 28px 80px}
+.rail{position:relative}
+.rail nav{position:sticky;top:32px;border-top:1px solid var(--ink);padding-top:12px}
+.rail p{margin:0 0 14px;font:11px/1.5 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.rail a{display:grid;grid-template-columns:2.4em 1fr;gap:4px;padding:3px 0;font:12px/1.6 var(--sans);color:var(--ink-2);text-decoration:none}
+.rail a b{font:500 11px/1.75 var(--mono);color:var(--ink-3);font-weight:400}
+.rail a:hover{color:var(--red)}
+.rail a.on{color:var(--ink)}
+.rail a.on b{color:var(--red)}
+main{min-width:0}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--rule);padding:clamp(24px,5vw,72px) clamp(22px,5.5vw,88px)}
+.sheet::before,.sheet::after{content:"";position:absolute;width:22px;height:22px;border:0 solid var(--ink)}
+.sheet::before{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+.sheet::after{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+.kicker{margin:0 0 18px;font:12px/1.5 var(--mono);letter-spacing:.16em;color:var(--red)}
+h1{margin:0 0 14px;font:500 clamp(30px,4.2vw,46px)/1.25 var(--serif);letter-spacing:.01em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 34px;padding-bottom:22px;border-bottom:1px solid var(--ink);font:12px/1.6 var(--mono);color:var(--ink-2)}
+h2{margin:64px 0 16px;padding-top:18px;border-top:1px solid var(--rule);font:500 27px/1.4 var(--serif);scroll-margin-top:24px}
+h3{margin:36px 0 10px;font:600 18px/1.5 var(--sans)}
+p{margin:0 0 16px}
+strong{font-weight:600}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+code{font:13px/1.5 var(--mono);color:var(--blue);background:rgba(30,94,168,.08);padding:1px 5px;border-radius:2px}
+pre{margin:18px 0 22px;padding:14px 18px;overflow:auto;background:var(--paper);border:1px solid var(--rule);font:12.5px/1.75 var(--mono)}
+pre code{padding:0;background:none;color:var(--ink)}
+blockquote{margin:0 0 30px;padding:14px 20px;background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--red);font-size:14.5px;line-height:1.85}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{margin:0 0 18px;padding-left:1.35em}
+li{margin:4px 0}
+li::marker{color:var(--red)}
+table{width:100%;margin:16px 0 28px;border-collapse:collapse;font-size:14px;line-height:1.75}
+th{padding:8px 10px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);text-align:left;font:500 12px/1.5 var(--sans);letter-spacing:.1em;color:var(--ink-3)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font:12.5px/1.75 var(--mono);color:var(--ink-2);white-space:nowrap}
+td code{white-space:nowrap}
+tr:hover td{background:rgba(213,67,42,.035)}
+hr{display:none}
+@media (max-width:920px){.layout{grid-template-columns:1fr;gap:0;padding:20px 14px 50px}.rail{display:none}}
+@page{margin:14mm}
+@media print{body{background-image:none}.layout{display:block;max-width:none;padding:0}.rail{display:none}.sheet{border:0;padding:0}
+.sheet::before,.sheet::after{display:none}h2{break-after:avoid}table,pre,blockquote{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail">
+    <nav aria-label="章节导航"><p>HRP · NOTES</p><a href="#0--先说结论"><b>01</b><span>先说结论</span></a><a href="#1--时间线"><b>02</b><span>时间线</span></a><a href="#2--盘点手里已经有什么"><b>03</b><span>盘点：手里已经有什么</span></a><a href="#3--参考项目读了什么借了什么"><b>04</b><span>参考项目：读了什么，借了什么</span></a><a href="#4--数据层把几何从脚本里赶出去"><b>05</b><span>数据层：把几何从脚本里赶出去</span></a><a href="#5--建模层移植然后证明移植对了"><b>06</b><span>建模层：移植，然后证明移植对了</span></a><a href="#6--审计量场景不抄数据"><b>07</b><span>审计：量场景，不抄数据</span></a><a href="#7--渲染"><b>08</b><span>渲染</span></a><a href="#8--视频"><b>09</b><span>视频</span></a><a href="#9--演示稿"><b>10</b><span>演示稿</span></a><a href="#10--坑清单"><b>11</b><span>坑清单</span></a><a href="#11--没做的和为什么"><b>12</b><span>没做的，和为什么</span></a><a href="#12--下一步"><b>13</b><span>下一步</span></a><a href="#相关"><b>14</b><span>相关</span></a></nav>
+  </aside>
+  <main>
+    <article class="sheet">
+      <p class="kicker">HRP · NOTES</p>
+      <h1 id="工作笔记--自建房渲染管线一夜复现">工作笔记 · 自建房渲染管线一夜复现</h1>
+<blockquote>
+<p>2026-12-11 23:01 定时任务触发，12-12 凌晨完成。原排三晚，改为今晚一次做完。 产物：一个可复现的管线仓库、一份单文件动态演示稿、这篇笔记、一篇公众号文章（待发布）。 终点停在发布前评审：没有 push，没有部署，没有发布。</p>
+</blockquote>
+<h2 id="0--先说结论">0 · 先说结论</h2>
+<p>把散落在旧脚本和产线目录里的东西，收成了一条<strong>数据驱动、可审计、可重跑</strong>的管线：</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>场景审计</td>
+<td>24 项断言全过，容差 1 cm，量的是建好的场景</td>
+</tr>
+<tr class="even">
+<td>等价性校验</td>
+<td>642 个外壳对象，新旧脚本包围盒逐一相同</td>
+</tr>
+<tr class="odd">
+<td>数据测试</td>
+<td>18 条 pytest 全绿</td>
+</tr>
+<tr class="even">
+<td>静帧</td>
+<td>12 张 1920×1200，Cycles 256 spp + OIDN，最慢一张 31 s</td>
+</tr>
+<tr class="odd">
+<td>视频</td>
+<td>环拍 144 帧 + 一层漫游 336 帧，1280×720，约 29 分钟</td>
+</tr>
+<tr class="even">
+<td>演示稿</td>
+<td>单文件约 7.7 MB，离线可开，零外部请求</td>
+</tr>
+</tbody>
+</table>
+<p>最值得记的不是这些数字，而是三件事：<strong>把几何从脚本里赶出去</strong>、<strong>让审计量场景而不是抄数据</strong>、 以及一个被审计当场抓住的真错误。</p>
+<h2 id="1--时间线">1 · 时间线</h2>
+<table>
+<thead>
+<tr class="header">
+<th>时刻</th>
+<th>做了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>23:01</td>
+<td>任务触发，盘点旧产线、CAD 级数据、图纸与参考项目，出计划</td>
+</tr>
+<tr class="even">
+<td>23:18</td>
+<td>仓库脚手架：MIT 许可、忽略规则、目录骨架</td>
+</tr>
+<tr class="odd">
+<td>23:29</td>
+<td><code>house.json</code> 落地；不变量检查器 <code>config.py</code>；几何工具 <code>geom.py</code></td>
+</tr>
+<tr class="even">
+<td>23:38</td>
+<td>外壳建模移植完成（329 行，对应旧脚本的核心）</td>
+</tr>
+<tr class="odd">
+<td>23:47</td>
+<td>室内数据提取 <code>make_interior.py</code>；结构级室内建模</td>
+</tr>
+<tr class="even">
+<td>23:51</td>
+<td>等价性校验跑通：642 / 642</td>
+</tr>
+<tr class="odd">
+<td>23:59</td>
+<td>审计 24 项全过；漫游路径试排</td>
+</tr>
+<tr class="even">
+<td>00:00</td>
+<td>编排器 <code>pipeline.py</code> 与 18 条测试全绿；步速断言逼出漫游帧数修改</td>
+</tr>
+<tr class="odd">
+<td>00:06</td>
+<td>施工图裁掉图签入库</td>
+</tr>
+<tr class="even">
+<td>00:15</td>
+<td>环拍视频出片</td>
+</tr>
+<tr class="odd">
+<td>00:17</td>
+<td>演示稿模板、样式、交互脚本</td>
+</tr>
+<tr class="even">
+<td>00:36</td>
+<td>漫游视频渲染中；文档与评审</td>
+</tr>
+<tr class="odd">
+<td>00:40</td>
+<td>漫游视频出片，六个阶段全部完成</td>
+</tr>
+<tr class="even">
+<td>00:43</td>
+<td>独占机器重跑审计、静帧、平面图，刷新耗时</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2--盘点手里已经有什么">2 · 盘点：手里已经有什么</h2>
+<p>没有从零开始。旧产线里躺着四样东西，决定了这次的路线：</p>
+<ul>
+<li><strong>一个 684 行的外壳脚本。</strong> 所有尺寸写死在常量里，经过一轮「11-27 权威版 vs 四套产物」的对图审计， 是当前唯一可信的外观几何。</li>
+<li><strong>一份 CAD 级的室内结构数据。</strong> 墙体、门窗、坡屋面 1:1 提取，还有逐间的房间标注。 这是图片识别路线给不了的精度。</li>
+<li><strong>四专业施工图。</strong> 建施图有尺寸链、逐樘编号的门窗表、剖面标高链。</li>
+<li><strong>工具。</strong> Blender 5.3 能无头跑，ffmpeg 8.1 在，机器是 Apple M5 Pro / 64 GB。</li>
+</ul>
+<p>结论：缺的不是几何，是<strong>结构</strong>。旧脚本能出图，但改一个数要通读全文，也没法证明出图是对的。</p>
+<h2 id="3--参考项目读了什么借了什么">3 · 参考项目：读了什么，借了什么</h2>
+<p>FloorplanToBlender3d 的核心能力是用 OpenCV 从户型图图片里识别墙、门、窗。 它的前提是「手里只有一张图」。这里手里是带尺寸链的施工图，所以它最强的部分恰好用不上。</p>
+<p>它是 GPL-3.0。决定：<strong>不拷一行源码</strong>，也不把它 clone 进仓库。只借四个架构模式：</p>
+<table>
+<thead>
+<tr class="header">
+<th>模式</th>
+<th>它怎么做</th>
+<th>这里怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>进程边界</td>
+<td>提取数据的 Python 进程与 Blender 无头进程分离，中间靠落盘的数据</td>
+<td><code>data/*.json</code> 是唯一接缝，Blender 端不认识任何图纸</td>
+</tr>
+<tr class="even">
+<td>对象组织</td>
+<td>按元素类别建父级空物体，子对象编号</td>
+<td>嵌套集合 + 每个对象写角色 / 编号 / 楼层自定义属性</td>
+</tr>
+<tr class="odd">
+<td>布局声明</td>
+<td>用一套 DSL 描述物件与位姿</td>
+<td>机位、视频序列、光照预设各自声明式，与几何解耦</td>
+</tr>
+<tr class="even">
+<td>可重放</td>
+<td>场景定义 → 导出 → 审计 三段式</td>
+<td>同构，且每段产物留档</td>
+</tr>
+</tbody>
+</table>
+<p>它没有的东西才是这次要补的：<strong>尺寸断言</strong>。它的已知问题清单自己写着两条：图片得足够小识别才管用，依赖换了版本可能要改代码。 一条不能自证的管线，出图再好看也只是「看起来对」。</p>
+<h2 id="4--数据层把几何从脚本里赶出去">4 · 数据层：把几何从脚本里赶出去</h2>
+<h3 id="41-坐标约定先定死">4.1 坐标约定先定死</h3>
+<p>旧脚本用 Blender 的 Z 向上；这里换成 <strong>Y 向上</strong>：x 向东、y 向上、z 向南，原点在西北角外墙保温外皮。 理由是 JSON、浏览器白模、平面图三端用同一套坐标，不用各自转换。</p>
+<p>室内数据来自另一套约定：毫米、原点在砖外皮。两套之间只差一个常数平移：</p>
+<pre><code>世界坐标（m） = 规格坐标（mm） / 1000 + 0.07</code></pre>
+<p>0.07 是保温层厚度，是 <code>make_interior.py</code> 顶部的一个命名常量。</p>
+<h3 id="42-housejson尺寸加不变量">4.2 <code>house.json</code>：尺寸加不变量</h3>
+<p><code>house.json</code> 541 行、8 KB。所有数都是图纸上的数，没有派生值。派生放在 <code>config.py</code>：</p>
+<ul>
+<li><code>House</code> 类从原始数据算出常用标高与转角坐标，别处不许再手算。</li>
+<li><code>check(raw)</code> 是不变量检查器：外墙外皮要落在自己的轴线上、层高链要闭合、洞口要在墙的范围内、 不许压到面层、洞口之间不许重叠、逐樘计数要等于门窗表。</li>
+<li>加载即检查，有问题直接抛异常，带着是哪一条的说明。</li>
+</ul>
+<p>这一步立刻见效。第一版 <code>house.json</code> 被检查器连拒三次：</p>
+<ul>
+<li>南段入户门的定位写成了绝对坐标 8.99，检查器要求墙相对坐标 → 改成 0.59。</li>
+<li>门窗表抄错一个数（C0618 抄成 3 樘，实为 2 樘）→ 逐樘计数对不上。</li>
+<li>阳台门漏计 → 计数函数补上。</li>
+</ul>
+<p>还有一次是检查器过严：二层一樘落地门连窗，窗台 3.15 低于二层地面 3.20，被判「压到面层」。 这不是错，给了 60 mm 容差（<code>SILL_TOL</code>）。</p>
+<h3 id="43-interiorjson确定性提取不是手填">4.3 <code>interior.json</code>：确定性提取，不是手填</h3>
+<p><code>tools/make_interior.py</code> 从私有产线的结构规格和 CAD 数据生成 <code>interior.json</code>。 输入不在仓库里（含未脱敏的来源），脚本保留以示方法。</p>
+<table>
+<thead>
+<tr class="header">
+<th>转换</th>
+<th>做法</th>
+<th>量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>内外判定</td>
+<td>墙厚 ≥ 290 mm 且贴建筑外皮 → 外墙</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>过梁</td>
+<td>只给内墙门洞配：底 = 门头，顶 = 板底</td>
+<td>24 根</td>
+</tr>
+<tr class="odd">
+<td>齐平墙角</td>
+<td>两段墙盒端头齐平且共面重叠时，把其中一端回缩到相邻墙的近侧面</td>
+<td>15 处</td>
+</tr>
+<tr class="even">
+<td>房间地面</td>
+<td>两间重叠时保留面积最大的一条不重叠带</td>
+<td>F1 15 间、F2 17 间</td>
+</tr>
+<tr class="odd">
+<td>楼梯</td>
+<td>19 级踢面 → 17 个踏面体 + 平台 + 梯帮</td>
+<td>19 件</td>
+</tr>
+<tr class="even">
+<td>家具</td>
+<td>CAD 外环带孔洞打组，RDP 简化后按名归类</td>
+<td>152 件</td>
+</tr>
+</tbody>
+</table>
+<p>过梁规则改过一次。初版给所有门洞都配了过梁，外墙门也配——外墙洞口本来由外墙分段，再塞一根梁进去是穿帮。 规则收成一句话：门洞自己标了 opening，或者贴着一段非外墙，才算内墙门洞。</p>
+<h2 id="5--建模层移植然后证明移植对了">5 · 建模层：移植，然后证明移植对了</h2>
+<h3 id="51-拆包">5.1 拆包</h3>
+<p>旧脚本的 684 行拆进 <code>src/hrp/</code>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>行数</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>exterior.py</code></td>
+<td>329</td>
+<td>外壳：墙、洞口、弓形窗、屋面、门廊、阳台、空调板、雨水管</td>
+</tr>
+<tr class="even">
+<td><code>config.py</code></td>
+<td>126</td>
+<td>纯 Python：不变量与派生常量，Blender 端与浏览器共用</td>
+</tr>
+<tr class="odd">
+<td><code>shape.py</code></td>
+<td>38</td>
+<td>纯 Python：屋面坡板与弓形折面的顶点公式</td>
+</tr>
+<tr class="even">
+<td><code>interior.py</code></td>
+<td>55</td>
+<td>结构级室内</td>
+</tr>
+<tr class="odd">
+<td><code>render.py</code></td>
+<td>110</td>
+<td>质量档位、逐帧渲染、编码</td>
+</tr>
+<tr class="even">
+<td><code>geom.py</code></td>
+<td>170</td>
+<td>几何工具：集合层级、盒体、带孔多边形挤出、开洞墙</td>
+</tr>
+<tr class="odd">
+<td><code>materials.py</code></td>
+<td>134</td>
+<td>材质库与视口色</td>
+</tr>
+<tr class="even">
+<td><code>lighting.py</code> <code>site.py</code> <code>path.py</code> <code>cameras.py</code> <code>scene.py</code></td>
+<td>84 · 63 · 59 · 45 · 42</td>
+<td>光照预设、场地、路径采样、机位、装配</td>
+</tr>
+</tbody>
+</table>
+<p><code>shape.py</code> 单独拎出来是有意的：屋面顶点公式在 Blender 和浏览器白模里<strong>共用同一个函数</strong>， 演示稿里的白模不是另画的一张图。</p>
+<h3 id="52-等价性校验">5.2 等价性校验</h3>
+<p>怎么证明 329 行的移植没走样？写了个对照脚本：同一进程里分别用旧脚本和新管线各建一遍外壳， 把每个对象的包围盒量化到 1 cm，比较多重集合。</p>
+<pre><code>EQUIVALENCE objects legacy=642 pipeline=642 identical=True</code></pre>
+<p>这个数字比任何目视对比都硬：642 个对象，一个不多一个不少，位置逐一相同。 之后室内、场地、光照怎么改，这条线都兜着外壳。</p>
+<h2 id="6--审计量场景不抄数据">6 · 审计：量场景，不抄数据</h2>
+<p><code>audit_model.py</code> 里 24 条断言，读的全是<strong>建好的网格</strong>的包围盒：</p>
+<ul>
+<li>外皮尺寸：面宽 12.30、北墙外皮 z = 0、弓形窗前沿 12.435。</li>
+<li>标高链：室外地坪、檐口、主脊、两层板底、两层墙顶。</li>
+<li>构件：入户门洞宽、阳台板进深、空调板板顶与挑出范围、南墙两段的平面位置。</li>
+<li>计数：外墙门窗逐樘编号的计数等于洞口表汇总。</li>
+<li>室内：楼梯踏步数、踢面高与名义值的最大偏差、首级踢面高、两层房间地面数、内墙不出外皮。</li>
+</ul>
+<p>写的时候犯过几个小错：<code>bounds()</code> 传了单个对象、弓形窗条带漏了楼层标签、通风窗被当成玻璃数进去、 踢面链漏了休息平台。都是审计自己报出来再改的。</p>
+<p><strong>然后它抓到一个真的。</strong> 空调板靠墙一端的符号，移植时写反了。目视渲染看不出来， 因为偏差只有几厘米，而空调板贴着墙。审计的「空调板挑出范围」一条直接判 FAIL，改成 <code>AC_WALL_END = 0.035</code> 后通过。</p>
+<p>这就是「量场景不量数据」的意义：如果断言只是把 JSON 的值回显一遍，这个错会一直藏着。</p>
+<h2 id="7--渲染">7 · 渲染</h2>
+<h3 id="71-机位声明式室内用房间相对坐标">7.1 机位：声明式，室内用房间相对坐标</h3>
+<p><code>cameras.json</code> 12 个机位。外观 5 个直接写世界坐标，对齐旧脚本已验收的机位。 夜景 3 个<strong>抄日景的坐标</strong>，这样才能在演示稿里做同机位的日转夜。</p>
+<p>室内 4 个不写世界坐标，写「在哪个房间的哪个位置、看向哪里」：<code>eye_uv</code>、<code>look_uv</code> 是房间矩形内的归一化坐标。 好处是房间挪了机位跟着挪；校准时改一个 0.2 比试算世界坐标快得多。</p>
+<h3 id="72-三套光照">7.2 三套光照</h3>
+<table>
+<thead>
+<tr class="header">
+<th>预设</th>
+<th>天空</th>
+<th>太阳</th>
+<th>曝光</th>
+<th>特殊处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>day</td>
+<td>1.3</td>
+<td>3.0，太阳角 2°</td>
+<td>−0.15</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>night</td>
+<td>0.012 的深蓝</td>
+<td>0.05</td>
+<td>+0.40</td>
+<td>窗玻璃换发光材质；门廊灯 90 W、院门灯 2×45 W</td>
+</tr>
+<tr class="odd">
+<td>interior</td>
+<td>同 day</td>
+<td>同 day</td>
+<td>+0.35</td>
+<td>隐藏外墙上的门窗对象让日光进来；每间房一盏面光</td>
+</tr>
+</tbody>
+</table>
+<p>夜景的窗不是算出来的。每樘窗拿编号做一次哈希，72% 判亮，亮的换成暖色发光材质。 第一次出的夜景过曝，把曝光压到 0.40、太阳降到 0.05 才收住。</p>
+<h3 id="73-耗时">7.3 耗时</h3>
+<table>
+<thead>
+<tr class="header">
+<th>机位</th>
+<th>秒</th>
+<th>机位</th>
+<th>秒</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>南立面</td>
+<td>8.3</td>
+<td>夜景 · 南</td>
+<td>14.8</td>
+</tr>
+<tr class="even">
+<td>东南人视角</td>
+<td>10.7</td>
+<td>夜景 · 东南</td>
+<td>20.4</td>
+</tr>
+<tr class="odd">
+<td>西南鸟瞰</td>
+<td>5.5</td>
+<td>夜景 · 西南鸟瞰</td>
+<td>11.8</td>
+</tr>
+<tr class="even">
+<td>东北 3/4</td>
+<td>5.4</td>
+<td>一层大厅</td>
+<td>31.0</td>
+</tr>
+<tr class="odd">
+<td>北立面（关围墙）</td>
+<td>7.3</td>
+<td>一层餐厅</td>
+<td>26.7</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td>二层起居室</td>
+<td>28.5</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>二层东南卧室</td>
+<td>26.7</td>
+</tr>
+</tbody>
+</table>
+<p>室内 27~31 s，比日景外观（5~11 s）慢两到五倍。推断是日光要穿过洞口才能进屋，路径更长，降噪前的方差更大；没有单独验证。</p>
+<p>这是独占机器时的数字。第一次跑同一组机位是 275 s，比这次多四成，原因见第 10 节。</p>
+<h3 id="74-校准时改掉的问题">7.4 校准时改掉的问题</h3>
+<ul>
+<li><strong>大厅看不到弓形窗。</strong> 旧脚本的 Ⓐ 轴墙是一整面实墙——从外面看被弓形窗挡住，没问题； 从室内看就是一堵墙。加了一个只在室内模式生效的洞口，外观模式保持原样，等价性校验不受影响。</li>
+<li><strong>弓形窗区域没有地面。</strong> 外壳脚本不铺室内地面，这块凸出的区域漏了。</li>
+<li><strong>漫游终点离窗太近。</strong> 最后一帧几乎贴着弓形窗玻璃，往回退了一段。</li>
+<li><strong>入户处一条暗带。</strong> 勒脚从室内看是一条凹槽，加了一块门槛石盖住。</li>
+</ul>
+<h2 id="8--视频">8 · 视频</h2>
+<h3 id="81-逐帧摆放不打关键帧">8.1 逐帧摆放，不打关键帧</h3>
+<p>初版用关键帧驱动相机，报错「无法渲染，没有摄像机」——没有把相机赋给场景。修这个错的时候顺手把方案换了， 因为关键帧还有一个更根本的问题：中断之后不知道哪一帧是好的。换成<strong>每一帧是一次普通的静帧渲染</strong>：</p>
+<pre><code>for f in 1..N:
+    若该帧 PNG 已存在 → 跳过
+    摆相机、设曝光
+    渲一张静帧</code></pre>
+<p>于是断点续渲是免费的：中断后重跑同一条命令，已完成的帧自动跳过，不用记进度。</p>
+<h3 id="82-帧目录带配置指纹">8.2 帧目录带配置指纹</h3>
+<p>帧目录里放一个 <code>_signature.txt</code>，内容是序列定义加引擎的哈希。签名对不上就清空目录重来。 否则改了机位或分辨率，旧帧会混进新序列，渲完才发现开头结尾不是一条路。</p>
+<h3 id="83-曝光沿路径插值">8.3 曝光沿路径插值</h3>
+<p>漫游从院门走进室内，亮度差好几档。路径的每个途径点带一个曝光偏移， 帧与帧之间按位置插值，而不是整段一个值。</p>
+<h3 id="84-步速是测出来的">8.4 步速是测出来的</h3>
+<p>漫游路径第一版 288 帧。测试算出峰值步速 2.0 m/s—— jog 的速度。 把帧数提到 336，峰值降到 1.7 m/s（测试阈值 1.8，快走的上限）。这条现在是 pytest 的一条断言。</p>
+<h3 id="85-编码">8.5 编码</h3>
+<p><code>ffmpeg</code> 出 H.264。色彩标签有个坑：<code>-color_trc bt709</code> 这类旗标在 ffmpeg 8.1 下会被 PNG 输入触发的自动转换盖掉（实测 transfer 标签退回 sRGB），改用 <code>-x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709</code> 才真正写进容器，<code>ffprobe</code> 验证三项都是 bt709。</p>
+<p>实测每帧：环拍 1.95 s，漫游 4.37 s，合计约 29 分钟。这两个数是在有并行任务的情况下测的，偏保守。</p>
+<h2 id="9--演示稿">9 · 演示稿</h2>
+<h3 id="91-概念一张图纸桌">9.1 概念：一张图纸桌</h3>
+<p>不想做成通用的深色科技风页面。整套视觉围绕一件事：<strong>这是审图，不是看片</strong>。</p>
+<ul>
+<li>纸色底、方格网、宋体标题、等宽数字。</li>
+<li>红色只用于一件事——审图语义：尺寸线、轴号、对图滑块的把手、FAIL。</li>
+<li>蓝色只用于数据：JSON 的键、平面图上的玻璃。</li>
+<li>深色面板是「暗房」，只放渲染与视频。</li>
+</ul>
+<h3 id="92-封面与七个屏">9.2 封面与七个屏</h3>
+<table>
+<thead>
+<tr class="header">
+<th>屏</th>
+<th>内容</th>
+<th>关键实现</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>封面</td>
+<td>施工图与渲染的对图滑块</td>
+<td>同一构图的两张图叠放，红线裁切</td>
+</tr>
+<tr class="even">
+<td>01 图纸</td>
+<td>裁掉图签的六张局部图</td>
+<td>横向滑动，点击放大</td>
+</tr>
+<tr class="odd">
+<td>02 数据</td>
+<td>四份 JSON + 由数据画的平面图</td>
+<td>平面图是 SVG，浏览器按 <code>interior.json</code> 当场画</td>
+</tr>
+<tr class="even">
+<td>03 建模</td>
+<td>可拖拽的浏览器白模</td>
+<td>画布上跑画家算法，与 Blender 同数据</td>
+</tr>
+<tr class="odd">
+<td>04 审计</td>
+<td>24 条断言表</td>
+<td>读 <code>audit.json</code>，逐行错峰入场</td>
+</tr>
+<tr class="even">
+<td>05 渲染</td>
+<td>日转夜滑杆、平面校核图、室内图库</td>
+<td>日夜同机位，两层图按透明度交叉</td>
+</tr>
+<tr class="odd">
+<td>06 视频</td>
+<td>环拍与漫游</td>
+<td>右侧罗盘与平面小图随播放同步</td>
+</tr>
+<tr class="even">
+<td>07 复盘</td>
+<td>与参考项目对照、耗时条、已知局限</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>打包器 <code>make_html.py</code> 把产物全部 base64 内嵌，大图先用 ffmpeg 缩成 JPEG。 整份文件没有任何外部请求，断网双击能开。</p>
+<h3 id="93-核验方法">9.3 核验方法</h3>
+<p>用无头 Chrome 对整页截图，切成十屏逐屏看。这里踩了两个工具坑：</p>
+<ul>
+<li><strong>「空白」假象。</strong> 审计表逐行错峰入场，平面图的标注延迟 1.5~1.9 s 才出现。长截图在虚拟时间预算耗尽时抓拍， 抓到的是入场中途。解法：核验时用一份关掉过渡的副本。</li>
+<li><strong>缓存假象。</strong> 同一路径的截图重拍后，读到的还是上一张。换了文件名才看到真实结果。</li>
+</ul>
+<h3 id="94-核验改掉的问题">9.4 核验改掉的问题</h3>
+<ul>
+<li>对比滑块的角标被铺满规则拉成了一个大色块：容器直接子元素的 <code>inset: 0</code> 命中了角标。</li>
+<li>滑块把手跑到左边缘：同一条铺满规则的优先级高于把手的 <code>left</code>。两处都是层叠没理清，拆开规则解决。</li>
+<li>平面图的字号按视图单位 1:1 设了 11px，缩到 410 px 宽以后只剩 2.8 px。字号与轴号按视图坐标放大。</li>
+<li>审计表里门窗汇总一行是原始字典的样貌，数字也没有统一小数位。</li>
+<li>室内图库的说明文字换行断在单位上；改成两张小图加一张横图填满与大图等高的格子。</li>
+<li>视频没有封面，未播放时是黑块；从成片抽一帧当封面。</li>
+<li>漫游视频旁边的平面小图没限尺寸，撑爆了面板。</li>
+<li>平面图上狭窄房间的名字挤成一团；放不下的名字不标，全量名字留给平面校核图的标注开关。</li>
+</ul>
+<h2 id="10--坑清单">10 · 坑清单</h2>
+<p>按「再遇到还会踩」的概率排序。</p>
+<table>
+<thead>
+<tr class="header">
+<th>现象</th>
+<th>根因</th>
+<th>解法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>齐平的墙角出现黑条</td>
+<td>两段墙盒端头共面重叠，正对看是纯黑竖条</td>
+<td>把其中一端回缩到相邻墙的近侧面，转角自然闭合</td>
+</tr>
+<tr class="even">
+<td>夜景过曝</td>
+<td>室内预设的曝光直接沿用了</td>
+<td>夜景单独一套曝光与太阳强度</td>
+</tr>
+<tr class="odd">
+<td>平面图一片灰</td>
+<td>Workbench 不认节点材质</td>
+<td>给材质另设视口色</td>
+</tr>
+<tr class="even">
+<td>相机绕光轴翻转</td>
+<td>Y 向上的世界里，默认的上方向与视线不平行时出错</td>
+<td>给相机一个上方向提示；移轴机位保持水平</td>
+</tr>
+<tr class="odd">
+<td>视频颜色发灰</td>
+<td>ffmpeg 默认不打色彩标签</td>
+<td>显式写 BT.709 三项</td>
+</tr>
+<tr class="even">
+<td>渲完发现帧序列混了</td>
+<td>旧帧留在目录里</td>
+<td>帧目录带配置指纹</td>
+</tr>
+<tr class="odd">
+<td>一个阶段慢了上百倍</td>
+<td>另一个无头渲染在并行，抢 GPU</td>
+<td>耗时只在独占机器时可信；别并行跑两个无头 Blender</td>
+</tr>
+<tr class="even">
+<td>两套 Python</td>
+<td>pytest 在 3.12，图像库在 3.14</td>
+<td>编排器用启动它的解释器跑测试</td>
+</tr>
+<tr class="odd">
+<td>图纸页码对不上</td>
+<td>平面图不在 PDF 的第 5 页，在第 7 页</td>
+<td>先定位再裁</td>
+</tr>
+</tbody>
+</table>
+<p>最后第二条值得展开。第一次正式流水里，「平面图」阶段记录的是 335 秒，审计 17 秒。 排查时先怀疑读包围盒触发了全场景求值，做了对照实验，否掉了：读全部 916 个网格对象（场景共 917 个对象）的包围盒是瞬时的， 场景构建 0.09 秒，整段单独重跑 3 秒。真正的解释是那一次有别的无头渲染在并行。 后来在干净状态下整段重跑：审计 1.2 秒，平面图 2.2 秒，静帧从 275 秒降到 198 秒。</p>
+<p>教训：<strong>耗时数字只在独占机器时可信</strong>。</p>
+<h2 id="11--没做的和为什么">11 · 没做的，和为什么</h2>
+<ul>
+<li><strong>没用 AI 生成室内软装。</strong> 查过一轮建筑动画的 AI 方案，结论是结构性的东西必须确定性生成， 生成式只适合补氛围。这条管线的定位是校核空间与动线，软装是另一件事。</li>
+<li><strong>没有做楼层选择器、材质切换器这类交互。</strong> 演示稿只回答一个问题：这条管线是怎么把图纸变成视频的。</li>
+<li><strong>没有把旧产线的 18 张室内成片搬进来。</strong> 那是精装级表现，与这里的结构级不是一回事，混在一起会误导。</li>
+<li><strong>没有裁定任何悬案。</strong> 图纸自身的矛盾（入户门宽、南坡坡度、进深）原样列在《口径与悬案》里。</li>
+</ul>
+<h2 id="12--下一步">12 · 下一步</h2>
+<ol type="1">
+<li>楼板开楼梯井，入户门画开启的门扇。</li>
+<li>外壳与室内的图纸版本对齐（现在外壳 11-27、室内 11-20）。</li>
+<li>渲染时间估计：按机位类型与采样数给一个预估，方便排产。</li>
+<li>视频阶段在独占机器时重测一次每帧耗时。</li>
+</ol>
+<h2 id="相关">相关</h2>
+<ul>
+<li>管线仓库与本笔记的排版稿：<code>docs/工作笔记.html</code></li>
+<li>取值与悬案：<a href="口径与悬案.md"><code>口径与悬案.md</code></a></li>
+</ul>
+
+    </article>
+  </main>
+</div>
+<script>
+(() => {
+  const links = Array.from(document.querySelectorAll('.rail a'));
+  const heads = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-12% 0px -78% 0px' });
+  heads.forEach((h) => io.observe(h));
+})();
+</script>
+</body>
+</html>

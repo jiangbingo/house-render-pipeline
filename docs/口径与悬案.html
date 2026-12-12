@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>口径与悬案</title>
+<style>
+:root{--paper:#f4f1e9;--sheet:#fbfaf6;--ink:#15181c;--ink-2:#5d6167;--ink-3:#9a9c9e;--line:#dcd8cc;--rule:#bdb9ad;
+--red:#d5432a;--blue:#1e5ea8;--serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
+--mono:"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+--rail:230px;--max:1140px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.9 var(--sans);background:var(--paper);
+background-image:linear-gradient(rgba(21,24,28,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(21,24,28,.06) 1px,transparent 1px);
+background-size:44px 44px}
+.layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:44px;max-width:calc(var(--max) + var(--rail));margin:0 auto;padding:40px 28px 80px}
+.rail{position:relative}
+.rail nav{position:sticky;top:32px;border-top:1px solid var(--ink);padding-top:12px}
+.rail p{margin:0 0 14px;font:11px/1.5 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.rail a{display:grid;grid-template-columns:2.4em 1fr;gap:4px;padding:3px 0;font:12px/1.6 var(--sans);color:var(--ink-2);text-decoration:none}
+.rail a b{font:500 11px/1.75 var(--mono);color:var(--ink-3);font-weight:400}
+.rail a:hover{color:var(--red)}
+.rail a.on{color:var(--ink)}
+.rail a.on b{color:var(--red)}
+main{min-width:0}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--rule);padding:clamp(24px,5vw,72px) clamp(22px,5.5vw,88px)}
+.sheet::before,.sheet::after{content:"";position:absolute;width:22px;height:22px;border:0 solid var(--ink)}
+.sheet::before{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+.sheet::after{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+.kicker{margin:0 0 18px;font:12px/1.5 var(--mono);letter-spacing:.16em;color:var(--red)}
+h1{margin:0 0 14px;font:500 clamp(30px,4.2vw,46px)/1.25 var(--serif);letter-spacing:.01em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 34px;padding-bottom:22px;border-bottom:1px solid var(--ink);font:12px/1.6 var(--mono);color:var(--ink-2)}
+h2{margin:64px 0 16px;padding-top:18px;border-top:1px solid var(--rule);font:500 27px/1.4 var(--serif);scroll-margin-top:24px}
+h3{margin:36px 0 10px;font:600 18px/1.5 var(--sans)}
+p{margin:0 0 16px}
+strong{font-weight:600}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+code{font:13px/1.5 var(--mono);color:var(--blue);background:rgba(30,94,168,.08);padding:1px 5px;border-radius:2px}
+pre{margin:18px 0 22px;padding:14px 18px;overflow:auto;background:var(--paper);border:1px solid var(--rule);font:12.5px/1.75 var(--mono)}
+pre code{padding:0;background:none;color:var(--ink)}
+blockquote{margin:0 0 30px;padding:14px 20px;background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--red);font-size:14.5px;line-height:1.85}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{margin:0 0 18px;padding-left:1.35em}
+li{margin:4px 0}
+li::marker{color:var(--red)}
+table{width:100%;margin:16px 0 28px;border-collapse:collapse;font-size:14px;line-height:1.75}
+th{padding:8px 10px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);text-align:left;font:500 12px/1.5 var(--sans);letter-spacing:.1em;color:var(--ink-3)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font:12.5px/1.75 var(--mono);color:var(--ink-2);white-space:nowrap}
+td code{white-space:nowrap}
+tr:hover td{background:rgba(213,67,42,.035)}
+hr{display:none}
+@media (max-width:920px){.layout{grid-template-columns:1fr;gap:0;padding:20px 14px 50px}.rail{display:none}}
+@page{margin:14mm}
+@media print{body{background-image:none}.layout{display:block;max-width:none;padding:0}.rail{display:none}.sheet{border:0;padding:0}
+.sheet::before,.sheet::after{display:none}h2{break-after:avoid}table,pre,blockquote{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail">
+    <nav aria-label="章节导航"><p>HRP · NOTES</p><a href="#一几何来源"><b>01</b><span>一、几何来源</span></a><a href="#二关键取值"><b>02</b><span>二、关键取值</span></a><a href="#三图纸自身矛盾与渲染取值"><b>03</b><span>三、图纸自身矛盾与渲染取值</span></a><a href="#四已知简化"><b>04</b><span>四、已知简化</span></a><a href="#五不在这份渲染里裁定的事"><b>05</b><span>五、不在这份渲染里裁定的事</span></a></nav>
+  </aside>
+  <main>
+    <article class="sheet">
+      <p class="kicker">HRP · NOTES</p>
+      <h1 id="口径与悬案">口径与悬案</h1>
+<p>渲染模型的取值清单：哪些数从哪来、图纸自身有矛盾的地方渲染取了什么、哪些是已知简化。 悬案一律<strong>不擅自裁定</strong>——渲染取现行值并在此列明，等房主与设计方书面定案后再改数据。</p>
+<h2 id="一几何来源">一、几何来源</h2>
+<table>
+<thead>
+<tr class="header">
+<th>范围</th>
+<th>依据</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>外壳：墙体、屋面、门窗洞口、门廊、阳台、空调板、雨水管</td>
+<td>2026-11-27 调整版施工图（建施）</td>
+<td>与已验收的旧脚本逐对象等价（642 件）</td>
+</tr>
+<tr class="even">
+<td>室内：隔墙、门洞过梁、楼梯、房间地面、家具体块</td>
+<td>2026-11-20 发图版施工图的结构化提取</td>
+<td>CAD 级数据；结构级，不含软装</td>
+</tr>
+<tr class="odd">
+<td>场地：围墙、院门、小路、附属房</td>
+<td>旧脚本口径</td>
+<td>仅作配景，不参与审计</td>
+</tr>
+</tbody>
+</table>
+<p>外壳与室内来自两版图纸。两版之间的室内差异没有逐间核对，这是本批渲染的已知口径风险。</p>
+<h2 id="二关键取值">二、关键取值</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>取值</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>面宽</td>
+<td>12.30 m</td>
+<td>外墙外皮，含保温</td>
+</tr>
+<tr class="even">
+<td>外墙</td>
+<td>370 mm = 300 砖 + 70 保温</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>进深</td>
+<td>11.93 m（模型取值）</td>
+<td>图纸尺寸链合计 12.000，差 0.07 ≈ 一层保温厚，见第三节 #5</td>
+</tr>
+<tr class="even">
+<td>层高</td>
+<td>一层 3.200 · 二层 3.000</td>
+<td>建筑标高（一层含面层）；结构板底 3.050 / 6.050 见标高链</td>
+</tr>
+<tr class="odd">
+<td>标高链</td>
+<td>±0.000 · 板底 3.050 · 二层地面 3.200 · 板底 6.050 · 阁楼地面 6.200 · 檐口 7.200 · 次脊 8.100 · 主脊 8.900</td>
+<td>审计逐项核对</td>
+</tr>
+<tr class="even">
+<td>室外地坪</td>
+<td>−0.450</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>楼梯</td>
+<td>19 级踢面 · 踢面 168.4 mm · 踏面 260 mm</td>
+<td>模型里是 17 个踏面体，首末级落在地面与楼面上</td>
+</tr>
+<tr class="even">
+<td>外门窗</td>
+<td>按洞口表逐樘编号</td>
+<td>审计逐樘计数，与洞口表汇总相同</td>
+</tr>
+<tr class="odd">
+<td>内墙门洞</td>
+<td>过梁底 = 门头，顶 = 板底</td>
+<td>外墙洞口由外墙自身分段，不另配过梁</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三图纸自身矛盾与渲染取值">三、图纸自身矛盾与渲染取值</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>项</th>
+<th>一处说法</th>
+<th>另一处说法</th>
+<th>渲染取值</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>入户门洞口宽</td>
+<td>门窗表 1200×2400</td>
+<td>立面尺寸链 1800</td>
+<td><strong>1800</strong>，与立面逐字吻合</td>
+<td>待书面定案</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>南坡坡度</td>
+<td>屋顶平面注 17%，剖面另有 17.28°</td>
+<td>按檐口与脊标高几何反推：北坡约 10.8°、南坡约 29.3°</td>
+<td><strong>按标高几何建模</strong>（檐口 7.200 / 主脊 8.900 / 次脊 8.100）</td>
+<td>悬案，注记互相不相容</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>弓形窗凸出</td>
+<td>CAD 直提：前沿 12.00（北保温外皮起算）</td>
+<td>旧脚本：前沿 12.30、外皮 12.435，模型沿用</td>
+<td><strong>12.435（外皮）</strong></td>
+<td>待现场实测，差 0.3~0.4 m</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>进深</td>
+<td>口径 9.6~12 m 未统一</td>
+<td>尺寸链合计 12.000（含两端 70 保温）</td>
+<td><strong>11.93</strong>（轴 Ⓐ 与南段外皮重合线）</td>
+<td>悬案，与 #3 一并核</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>一层西墙南端窗</td>
+<td>早期产物误用 C0824</td>
+<td>门窗表为 C0826</td>
+<td><strong>C0826</strong></td>
+<td>已按 11-27 版修正</td>
+</tr>
+</tbody>
+</table>
+<p>第 3 条的来历：弓形窗的三段条带把厚度居中压在设计线上，而不是贴在内侧。 结果是外皮比图面的 12.30 多出半厚 0.135 m。改它会动到已验收的外观， 所以这次原样保留，并在审计里把「前沿 = 12.435」写成显式断言，免得日后被当成新 bug。</p>
+<h2 id="四已知简化">四、已知简化</h2>
+<ul>
+<li><strong>楼板未开楼梯井。</strong> 一层仰视楼梯间会看到顶板；本批机位都不朝向它。</li>
+<li><strong>入户门没有门扇。</strong> 室内视角把外墙上的门窗对象整体隐藏，好让日光进来。</li>
+<li><strong>夜景的窗是「画的」不是「算的」。</strong> 每樘窗按编号哈希决定亮或暗（亮占 72%），再换成发光材质； 门廊灯与院门灯是真实光源。</li>
+<li><strong>室内灯光是曝光口径。</strong> 大多数房间按面积给一盏面光（16 W/㎡ 概念值，窄于 1 m 的过道不布灯），为了让画面亮度合理， 不是照度计算，不能拿来选灯。</li>
+<li><strong>外墙材质是程序凹凸。</strong> 水包砂用噪声凹凸示意，瓦面用波形凹凸示意，没有贴图。</li>
+<li><strong>浏览器白模是示意。</strong> 外墙取整段、洞口用蓝片表示；室内隔墙、家具、屋面与 Blender 端同数据。</li>
+<li><strong>平面校核图剖切 1.4 m。</strong> 高于剖面的柜体与墙一样盖同材质薄片。</li>
+</ul>
+<h2 id="五不在这份渲染里裁定的事">五、不在这份渲染里裁定的事</h2>
+<p>饰面做法、门窗分格、栏杆样式、庭院铺装，渲染只给了一个自洽的默认表现。 它们属于房主与施工方的决策项，改起来只动 <code>src/hrp/materials.py</code> 与数据，不动管线。</p>
+
+    </article>
+  </main>
+</div>
+<script>
+(() => {
+  const links = Array.from(document.querySelectorAll('.rail a'));
+  const heads = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-12% 0px -78% 0px' });
+  heads.forEach((h) => io.observe(h));
+})();
+</script>
+</body>
+</html>
