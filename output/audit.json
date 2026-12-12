@@ -1,0 +1,240 @@
+{
+  "pass": true,
+  "objects": 917,
+  "checks": [
+    {
+      "name": "面宽 = 外墙外皮东西向",
+      "expected": 12.3,
+      "measured": 12.300000190734863,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "北墙外皮 z = 0",
+      "expected": 0.0,
+      "measured": 0.0,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "弓形窗前沿（条带居中于设计线，外皮 = 前沿 + 半厚）",
+      "expected": 12.435,
+      "measured": 12.4350004196167,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "主脊标高",
+      "expected": 8.9,
+      "measured": 8.899999618530273,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "檐口标高",
+      "expected": 7.2,
+      "measured": 7.199999809265137,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "室外地坪",
+      "expected": -0.45,
+      "measured": -0.44999998807907104,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "一层墙顶 = 二层板底",
+      "expected": 3.0500000000000003,
+      "measured": 3.0500001907348633,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "二层墙顶 = 阁楼板底",
+      "expected": 6.05,
+      "measured": 6.050000190734863,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "入户门洞宽 DM1824",
+      "expected": 1.8,
+      "measured": 1.7999992370605469,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "一层西南段南墙 x 范围（0 → 中段西界）",
+      "expected": [
+        0.0,
+        4.0
+      ],
+      "measured": [
+        0.0,
+        4.0
+      ],
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "一层西南段南墙 Ⓑ 线埋深",
+      "expected": [
+        10.63,
+        11.0
+      ],
+      "measured": [
+        10.63,
+        11.0
+      ],
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "阳台板进深（轴 Ⓒ → 前沿）",
+      "expected": [
+        9.67,
+        11.95
+      ],
+      "measured": [
+        9.67,
+        11.95
+      ],
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "空调板板顶",
+      "expected": 3.0,
+      "measured": 3.0,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "空调板挑出范围",
+      "expected": [
+        -0.7,
+        -0.035
+      ],
+      "measured": [
+        -0.7,
+        -0.035
+      ],
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "楼板板底标高（两层）",
+      "expected": [
+        3.05,
+        6.05
+      ],
+      "measured": [
+        3.05,
+        6.05
+      ],
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "外门窗逐樘编号计数 = 洞口表汇总",
+      "expected": {
+        "C1818": 2,
+        "C1506": 1,
+        "GDC1506": 1,
+        "C0826": 7,
+        "C0618A": 3,
+        "C0818": 1,
+        "C0618": 2,
+        "C1816": 2,
+        "C1510": 2,
+        "C0616A": 2,
+        "C1226": 2,
+        "C0824": 2,
+        "C1224": 1,
+        "DM1824": 1,
+        "TLM1824": 1,
+        "TLM2024": 2,
+        "C0616": 1
+      },
+      "measured": {
+        "C0616": 1,
+        "C0616A": 2,
+        "C0618": 2,
+        "C0618A": 3,
+        "C0818": 1,
+        "C0824": 2,
+        "C0826": 7,
+        "C1224": 1,
+        "C1226": 2,
+        "C1506": 1,
+        "C1510": 2,
+        "C1816": 2,
+        "C1818": 2,
+        "DM1824": 1,
+        "GDC1506": 1,
+        "TLM1824": 1,
+        "TLM2024": 2
+      },
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "楼梯踏步数 = 级数 − 2（首末级落在地面/楼面）",
+      "expected": 17,
+      "measured": 17,
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "楼梯顶踏步标高 ≈ 二层地面 − 一个踢面",
+      "expected": 3.0316,
+      "measured": 3.0312,
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "各级踢面与名义踢面高的最大偏差",
+      "expected": 0.0,
+      "measured": 0.0004,
+      "tol": 0.001,
+      "pass": true
+    },
+    {
+      "name": "首级踢面高",
+      "expected": 0.1684,
+      "measured": 0.1684,
+      "tol": 0.001,
+      "pass": true
+    },
+    {
+      "name": "F1 房间地面数",
+      "expected": 15,
+      "measured": 15,
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "F1 内墙落在建筑外皮以内",
+      "expected": true,
+      "measured": true,
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "F2 房间地面数",
+      "expected": 17,
+      "measured": 17,
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "F2 内墙落在建筑外皮以内",
+      "expected": true,
+      "measured": true,
+      "tol": 0,
+      "pass": true
+    }
+  ]
+}
