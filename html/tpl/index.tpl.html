@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从施工图到漫游视频 · 自建房渲染管线演示</title>
+<meta name="robots" content="noindex,nofollow">
+<style>/*{{CSS}}*/</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="rail" aria-label="阶段导航">
+    <div class="rail-line">
+      <ul class="rail-list">
+        <li><a href="#top"><span class="bub">00</span><span>封面</span></a></li>
+        <li><a href="#s1"><span class="bub">01</span><span>图纸</span></a></li>
+        <li><a href="#s2"><span class="bub">02</span><span>数据</span></a></li>
+        <li><a href="#s3"><span class="bub">03</span><span>建模</span></a></li>
+        <li><a href="#s4"><span class="bub">04</span><span>审计</span></a></li>
+        <li><a href="#s5"><span class="bub">05</span><span>渲染</span></a></li>
+        <li><a href="#s6"><span class="bub">06</span><span>视频</span></a></li>
+        <li><a href="#s7"><span class="bub">07</span><span>复盘</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header id="top" class="hero">
+      <div>
+        <p class="kicker">WEEKEND BUILD · 一夜复现 · 评审稿</p>
+        <h1>从施工图到<br><em>漫游视频</em><br><span class="sub">一条可复现的管线</span></h1>
+        <p>武汉新洲 · 12.3m 面宽两层半自建房。外壳按 2026-11-27 调整版施工图，室内按 2026-11-20 发图版口径（结构级）：数据 → Blender → 审计 → 静帧 → 视频，全程无头脚本驱动，六个阶段各自可重跑。</p>
+        <div class="hero-meta">
+          <span>Blender 5.3 · Cycles · Metal</span><span>ffmpeg 8.1</span><span>数据集已脱敏</span>
+        </div>
+      </div>
+      <figure class="dark" style="margin:0">
+        <div class="cmp" id="hero-cmp" aria-label="施工图与渲染对比，拖动红线">
+          <img class="base" id="hero-base" alt="南立面渲染">
+          <img class="sheet" id="hero-sheet" alt="立面图（已裁除图签）">
+          <div class="cmp-bar" aria-hidden="true"></div>
+          <span class="cmp-tag l on">Blender · 南立面</span>
+          <span class="cmp-tag r">施工图 · 立面图</span>
+        </div>
+        <span class="marks" aria-hidden="true"></span>
+        <figcaption class="cap"><b>对图滑块</b><span>拖动红线：左为渲染，右为图纸</span></figcaption>
+      </figure>
+    </header>
+
+    <div class="titleblock rv" aria-label="图签">
+      <div><small>项目</small>自建房渲染管线 house-render-pipeline</div>
+      <div><small>图号</small>HRP-DEMO-00</div>
+      <div><small>比例</small>1:1（数据驱动）</div>
+      <div><small>日期</small>2026-12-12</div>
+    </div>
+    <div class="chain rv" id="chain" aria-label="关键数字"></div>
+
+    <section class="sec" id="s1">
+      <div class="sec-head rv">
+        <div class="sec-idx">01</div>
+        <h2 class="sec-title">输入是图纸，不是一张待识别的图片</h2>
+        <p class="sec-lede">开源项目 FloorplanToBlender3d 用 OpenCV 从户型图里<b>猜</b>墙和门窗；它的已知问题清单里写着：图片得足够小识别才管用，依赖换了版本可能要改代码。本项目手里是带尺寸链的权威施工图，所以走另一条路：<b>人读图、落成数据、脚本建模</b>，再用审计把模型钉回图纸上。</p>
+      </div>
+      <div class="dim"><span><i>STAGE 01</i> · INPUT · 6 SHEETS</span><em>图签已裁除</em></div>
+      <div class="strip rv" id="drawings"></div>
+      <p class="strip-hint rv">← 横向滑动 · 点击放大。仓库只收录裁掉图签的局部图，不含原始 PDF（图签含设计人署名）。</p>
+    </section>
+
+    <section class="sec" id="s2">
+      <div class="sec-head rv">
+        <div class="sec-idx">02</div>
+        <h2 class="sec-title">四份 JSON 就是模型</h2>
+        <p class="sec-lede">几何不再散落在脚本里。外壳尺寸、洞口表、室内口径、机位、视频序列各成一份声明式数据。<b>右边这张平面图不是图片</b>——是浏览器按 interior.json 与 house.json 当场画出来的。</p>
+      </div>
+      <div class="dim"><span><i>STAGE 02</i> · DATA · 4 FILES</span></div>
+      <div class="two wide-l rv">
+        <div>
+          <div class="tabs" id="file-tabs" role="tablist"></div>
+          <div class="code">
+            <div class="code-head"><span id="file-name"></span><span id="file-meta"></span></div>
+            <pre id="file-body"></pre>
+          </div>
+        </div>
+        <figure style="margin:0">
+          <svg class="plan" id="plan-svg" data-draw role="img" aria-label="一层平面图（由数据绘制）"></svg>
+          <div class="dim" style="margin-top:14px"><span>一层平面 · 由数据绘制</span></div>
+          <div class="levels" id="levels" data-draw></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec" id="s3">
+      <div class="sec-head rv">
+        <div class="sec-idx">03</div>
+        <h2 class="sec-title">同一份数据，白模与成片同源</h2>
+        <p class="sec-lede">浏览器里的白模与 Blender 里的场景读的是同一组 JSON。Blender 端把数据重建成外壳与结构级室内——墙盒、过梁、楼梯、CAD 块级家具；屋面顶点公式两端<b>共用同一个函数</b>。</p>
+      </div>
+      <div class="dim"><span><i>STAGE 03</i> · MODEL · <span id="wm-count"></span> PARTS</span></div>
+      <div class="two wide-l rv">
+        <div>
+          <div class="wm" id="wm"><canvas></canvas><span class="wm-hint">拖动旋转 · 滚轮缩放</span></div>
+          <div class="wm-legend" id="wm-legend"></div>
+        </div>
+        <div>
+          <div class="btns" id="wm-btns"></div>
+          <div class="stat" style="margin-top:18px" id="model-stat"></div>
+          <div class="warn" style="margin-top:18px"><b>何为「结构级」</b>室内表达墙地顶、门窗洞口、楼梯与家具体块，用来校核空间与动线；不是精装效果，不含软装、材质细分与灯具。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="s4">
+      <div class="sec-head rv">
+        <div class="sec-idx">04</div>
+        <h2 class="sec-title">渲染之前，先量尺寸</h2>
+        <p class="sec-lede">审计不过，管线不出图。每条断言量的都是<b>建好的场景</b>而不是数据表，容差 1 cm。另做等价性校验：新管线与已验收的旧脚本各建一遍，642 个外壳对象的包围盒逐一相同。</p>
+      </div>
+      <div class="dim"><span><i>STAGE 04</i> · AUDIT · <span id="audit-count"></span> CHECKS</span><em>容差 1 cm</em></div>
+      <div class="stat rv" id="audit-stat"></div>
+      <table class="audit rv" id="audit-table" data-draw style="margin-top:18px">
+        <thead><tr><th>断言</th><th>期望</th><th>场景实测</th><th>结论</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="sec" id="s5">
+      <div class="sec-head rv">
+        <div class="sec-idx">05</div>
+        <h2 class="sec-title">十二个机位：日、夜、室内</h2>
+        <p class="sec-lede">日景与夜景<b>同机位</b>，拖动滑杆就是一次日转夜。夜景不靠后期：窗玻璃换成按窗哈希亮/暗的发光材质，加门廊灯与院门灯。</p>
+      </div>
+      <div class="dim"><span><i>STAGE 05</i> · STILLS · <span id="still-meta"></span></span></div>
+      <div class="tabs rv" id="fade-tabs" role="tablist"></div>
+      <div class="dark rv">
+        <div class="fade" id="fade">
+          <img class="day" alt="日景"><img class="night" alt="夜景">
+          <span class="readout" id="fade-readout"></span>
+          <input type="range" min="0" max="100" value="0" aria-label="日转夜">
+        </div>
+        <span class="marks" aria-hidden="true"></span>
+        <div class="cap"><b id="fade-label"></b><span id="fade-meta"></span></div>
+      </div>
+      <div class="two rv" style="margin-top:34px">
+        <div>
+          <h3 class="sec-title" style="font-size:26px">平面校核图</h3>
+          <p class="sec-lede" style="font-size:15px">正射俯视，剖切高度 1.4 m：墙体与高于剖面的柜体盖同材质薄片，一眼核对开间与家具落位。</p>
+          <div class="tabs" id="plan-tabs" role="tablist"></div>
+          <div class="btns" style="margin-bottom:12px"><button class="btn" id="plan-labels">显示房间标注</button></div>
+          <div class="planbox" id="planbox"><img alt="平面校核图"><div class="tags"></div></div>
+        </div>
+        <div>
+          <h3 class="sec-title" style="font-size:26px">室内</h3>
+          <p class="sec-lede" style="font-size:15px">结构级室内：大厅望向弓形窗、餐厅与东侧推拉门、二层起居室、东南卧室。</p>
+          <div class="gal" id="gal"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="s6">
+      <div class="sec-head rv">
+        <div class="sec-idx">06</div>
+        <h2 class="sec-title">四百八十帧：环拍与漫游</h2>
+        <p class="sec-lede">相机<b>逐帧摆放</b>而不是打关键帧，所以能断点续渲；帧目录带配置指纹，旧帧和预览帧不会混进新序列。漫游视线沿路径切线，曝光随「院门 → 室内」逐点插值。</p>
+      </div>
+      <div class="dim"><span><i>STAGE 06</i> · VIDEO · H.264 · BT.709</span></div>
+      <div class="dark rv">
+        <div class="video" id="v-orbit"></div>
+        <span class="marks" aria-hidden="true"></span>
+      </div>
+      <div class="dark rv" style="margin-top:22px">
+        <div class="video" id="v-walk"></div>
+        <span class="marks" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <section class="sec" id="s7">
+      <div class="sec-head rv">
+        <div class="sec-idx">07</div>
+        <h2 class="sec-title">借了什么，没用什么</h2>
+        <p class="sec-lede">参考项目是 GPL-3.0，一行源码都没拷。借的是四个架构模式；它最核心的图片识别能力，恰好是这条管线用不上的部分。</p>
+      </div>
+      <div class="dim"><span><i>STAGE 07</i> · REVIEW</span></div>
+      <div class="two rv">
+        <table class="vs">
+          <thead><tr><th></th><th>FloorplanToBlender3d</th><th>本管线</th></tr></thead>
+          <tbody>
+            <tr class="drop"><td>输入</td><td>户型图片，OpenCV 识别墙 / 门 / 窗</td><td>权威施工图 → 人读图落成 JSON</td></tr>
+            <tr class="keep"><td>进程边界</td><td>Python 提取数据落盘，Blender 无头进程建模</td><td>同构：数据 → bpy 建模 → 审计 → 渲染，各段独立可重跑</td></tr>
+            <tr class="keep"><td>对象组织</td><td>按元素类别建父级空物体，子对象编号</td><td>嵌套集合 + 每个对象带角色 / 编号 / 楼层标签，审计按标签取对象</td></tr>
+            <tr class="keep"><td>布局声明</td><td>Stacking DSL 描述多户型的物件与位姿</td><td>机位、视频序列、光照预设全部声明式，与几何解耦</td></tr>
+            <tr class="drop"><td>质量手段</td><td>无尺寸断言；README 自列「大图识别不了」</td><td><span id="vs-count"></span> 项场景实测 + 与旧脚本逐对象等价校验</td></tr>
+            <tr class="drop"><td>许可</td><td>GPL-3.0（传染）</td><td>MIT，仅借模式不借代码</td></tr>
+          </tbody>
+        </table>
+        <div>
+          <h3 class="sec-title" style="font-size:26px">各阶段耗时</h3>
+          <div class="bars rv" id="bars" data-draw></div>
+          <div class="warn" style="margin-top:22px"><b>已知局限</b>
+            <ul class="notes" style="padding-left:18px;margin:6px 0 0">
+              <li>楼板未开楼梯井：一层仰视楼梯间会看到顶板（本批机位都不朝向它）。</li>
+              <li>入户门在室内视角整体隐藏，没有画开启的门扇。</li>
+              <li>弓形窗条带居中于设计线，外皮比 12.30 多出半厚 0.135 m，沿用旧脚本口径未改。</li>
+              <li>图纸自身仍有悬案（进深、入户门宽 1200 / 1800、南坡角度等），渲染一律取现行值并在文档里列明。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="warn rv" style="margin-top:26px"><b>红线声明</b>仓库、演示稿与文章只出现「武汉新洲」级别的位置信息；不含家人姓名、证件号、未成年子女信息、门牌地址与资金数据；原始 PDF、审批材料均不入库。本稿停在发布前评审，未推送、未部署、未发布。</div>
+    </section>
+
+    <footer class="foot">
+      <div><b>house-render-pipeline</b><br>图纸数据 → Blender → 审计 → 渲染 → 视频</div>
+      <div>数据口径<br>外壳：2026-11-27 调整版<br>室内：2026-11-20 发图版确定性提取</div>
+      <div>复现<br><code>python3 src/pipeline.py</code><br><code>--quality final</code></div>
+    </footer>
+  </main>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-label="放大查看"><img alt=""><p></p></div>
+<script type="application/json" id="hrp-data">{{DATA}}</script>
+<script>/*{{JS}}*/</script>
+</body>
+</html>

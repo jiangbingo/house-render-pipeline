@@ -1,0 +1,198 @@
+{
+  "schema": "hrp-cameras/1",
+  "meta": {
+    "note": "eye/look 为 [x, y, z]（x 东 / y 上 / z 南，m）；night_* 与对应日景机位同框；room 机位用 eye_uv/look_uv 在房间矩形内取 [u, v]，高度相对本层地面"
+  },
+  "cameras": {
+    "south": {
+      "group": "day",
+      "label": "南立面",
+      "eye": [
+        6.15,
+        5.4,
+        24.5
+      ],
+      "look": [
+        6.15,
+        3.6,
+        8.0
+      ],
+      "lens": 26,
+      "shift_y": -0.079
+    },
+    "southeast": {
+      "group": "day",
+      "label": "东南人视角",
+      "eye": [
+        13.9,
+        1.75,
+        15.05
+      ],
+      "look": [
+        4.6,
+        3.9,
+        7.6
+      ],
+      "lens": 18
+    },
+    "aerial": {
+      "group": "day",
+      "label": "西南鸟瞰",
+      "eye": [
+        -17.0,
+        17.5,
+        29.0
+      ],
+      "look": [
+        6.3,
+        3.6,
+        5.5
+      ],
+      "lens": 35
+    },
+    "north34": {
+      "group": "day",
+      "label": "东北 3/4",
+      "eye": [
+        26.0,
+        7.0,
+        -23.0
+      ],
+      "look": [
+        5.8,
+        3.6,
+        4.8
+      ],
+      "lens": 35
+    },
+    "north_elev": {
+      "group": "day",
+      "label": "北立面（关围墙）",
+      "eye": [
+        6.15,
+        4.6,
+        -34.4
+      ],
+      "look": [
+        6.15,
+        4.0,
+        5.6
+      ],
+      "lens": 85,
+      "hide": [
+        "House/Site/Walls",
+        "House/Site/Annex"
+      ]
+    },
+    "night_south": {
+      "group": "night",
+      "label": "夜景 · 南（同日景机位）",
+      "eye": [
+        6.15,
+        5.4,
+        24.5
+      ],
+      "look": [
+        6.15,
+        3.6,
+        8.0
+      ],
+      "lens": 26,
+      "shift_y": -0.079
+    },
+    "night_se": {
+      "group": "night",
+      "label": "夜景 · 东南（同日景机位）",
+      "eye": [
+        13.9,
+        1.75,
+        15.05
+      ],
+      "look": [
+        4.6,
+        3.9,
+        7.6
+      ],
+      "lens": 18
+    },
+    "night_aerial": {
+      "group": "night",
+      "label": "夜景 · 西南鸟瞰（同日景机位）",
+      "eye": [
+        -17.0,
+        17.5,
+        29.0
+      ],
+      "look": [
+        6.3,
+        3.6,
+        5.5
+      ],
+      "lens": 35
+    },
+    "int_hall": {
+      "group": "interior",
+      "label": "一层大厅",
+      "room": "大厅",
+      "eye_uv": [
+        0.62,
+        0.06
+      ],
+      "eye_h": 1.5,
+      "look_uv": [
+        0.42,
+        0.97
+      ],
+      "look_h": 1.05,
+      "lens": 17
+    },
+    "int_dining": {
+      "group": "interior",
+      "label": "一层餐厅",
+      "room": "餐厅",
+      "eye_uv": [
+        0.2,
+        0.9
+      ],
+      "eye_h": 1.5,
+      "look_uv": [
+        0.78,
+        0.35
+      ],
+      "look_h": 0.95,
+      "lens": 17
+    },
+    "int_study": {
+      "group": "interior",
+      "label": "二层起居室",
+      "room": "起居室/书房",
+      "eye_uv": [
+        0.6,
+        0.08
+      ],
+      "eye_h": 1.5,
+      "look_uv": [
+        0.45,
+        0.95
+      ],
+      "look_h": 1.0,
+      "lens": 17
+    },
+    "int_bed_se": {
+      "group": "interior",
+      "label": "二层东南卧室",
+      "room": "卧室-东南",
+      "eye_uv": [
+        0.1,
+        0.15
+      ],
+      "eye_h": 1.45,
+      "look_uv": [
+        0.75,
+        0.8
+      ],
+      "look_h": 0.7,
+      "lens": 17
+    }
+  }
+}
