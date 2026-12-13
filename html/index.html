@@ -200,7 +200,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .plan .wall { fill: var(--ink); opacity: 0; animation: rise .5s var(--ease) forwards; animation-delay: calc(var(--i) * 16ms); }
 .plan .glass { fill: var(--blue); opacity: 0; animation: fadein .5s forwards; animation-delay: calc(1.2s + var(--i) * 14ms); }
 .plan.drawn .room { opacity: 1; }
-.plan .label { font: 36px var(--sans); fill: var(--ink-2); opacity: 0; transition: opacity .6s var(--ease) 1.5s; }
+.plan .label { font-family: var(--sans); fill: var(--ink-2); opacity: 0; transition: opacity .6s var(--ease) 1.5s; }
 .plan.drawn .label { opacity: 1; }
 .plan .dimline { stroke: var(--red); stroke-width: 3; fill: none; opacity: 0; transition: opacity .6s var(--ease) 1.7s; }
 .plan .dimtxt { font: 42px var(--mono); fill: var(--red); opacity: 0; transition: opacity .6s var(--ease) 1.8s; }
